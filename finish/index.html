@@ -1,0 +1,222 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html>
+<head>
+  <title>2D Shooting Game</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.2/p5.min.js"></script>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background-color: #000;
+    }
+    canvas {
+      border: 2px solid #fff;
+    }
+  </style>
+</head>
+<body>
+<script>
+let player;
+let bullets = [];
+let enemies = [];
+let score = 0;
+let gameOver = false;
+
+function setup() {
+  createCanvas(400, 600);
+  player = new Player();
+  // Spawn initial enemies
+  for (let i = 0; i < 5; i++) {
+    enemies.push(new Enemy(random(width), 50));
+  }
+}
+
+function draw() {
+  background(0);
+  
+  if (!gameOver) {
+    // Update and display player
+    player.update();
+    player.show();
+    
+    // Spawn enemies periodically
+    if (frameCount % 60 === 0) {
+      enemies.push(new Enemy(random(width), 0));
+    }
+    
+    // Update and display bullets
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      bullets[i].update();
+      bullets[i].show();
+      if (bullets[i].offscreen()) {
+        bullets.splice(i, 1);
+        continue;
+      }
+      // Check collision with enemies
+      for (let j = enemies.length - 1; j >= 0; j--) {
+        if (bullets[i].hits(enemies[j])) {
+          bullets.splice(i, 1);
+          enemies.splice(j, 1);
+          score += 10;
+          break;
+        }
+      }
+    }
+    
+    // Update and display enemies
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      enemies[i].update();
+      enemies[i].show();
+      if (enemies[i].reachesBottom()) {
+        gameOver = true;
+      }
+    }
+  }
+  
+  // Display score
+  textSize(20);
+  fill(255);
+  textAlign(LEFT);
+  text(`Score: ${score}`, 10, 30);
+  
+  // Game over screen
+  if (gameOver) {
+    textSize(32);
+    fill(255);
+    textAlign(CENTER);
+    text(`Game Over! Score: ${score}`, width / 2, height / 2);
+  }
+}
+
+function keyPressed() {
+  if (keyCode === 32 && !gameOver) { // Spacebar
+    bullets.push(new Bullet(player.x + player.width / 2, player.y));
+  }
+}
+
+class Player {
+  constructor() {
+    this.width = 40;
+    this.height = 40;
+    this.x = width / 2 - this.width / 2;
+    this.y = height - 60;
+    this.speed = 5;
+  }
+  
+  update() {
+    if (keyIsDown(LEFT_ARROW) && this.x > 0) {
+      this.x -= this.speed;
+    }
+    if (keyIsDown(RIGHT_ARROW) && this.x < width - this.width) {
+      this.x += this.speed;
+    }
+  }
+  
+  show() {
+    fill(0, 255, 0);
+    rect(this.x, this.y, this.width, this.height);
+  }
+}
+
+class Bullet {
+  constructor(x, y) {
+    this.width = 5;
+    this.height = 10;
+    this.x = x - this.width / 2;
+    this.y = y;
+    this.speed = -7;
+  }
+  
+  update() {
+    this.y += this.speed;
+  }
+  
+  show() {
+    fill(255);
+    rect(this.x, this.y, this.width, this.height);
+  }
+  
+  offscreen() {
+    return this.y < 0;
+  }
+  
+  hits(enemy) {
+    return (this.x < enemy.x + enemy.width &&
+            this.x + this.width > enemy.x &&
+            this.y < enemy.y + enemy.height &&
+            this.y + this.height > enemy.y);
+  }
+}
+
+class Enemy {
+  constructor(x, y) {
+    this.width = 30;
+    this.height = 30;
+    this.x = x;
+    this.y = y;
+    this.speed = 2;
+    this.direction = random([-1, 1]);
+  }
+  
+  update() {
+    this.x += this.speed * this.direction;
+    if (this.x < 0 || this.x > width - this.width) {
+      this.direction *= -1;
+    }
+    this.y += 0.5;
+  }
+  
+  show() {
+    fill(255, 0, 0);
+    rect(this.x, this.y, this.width, this.height);
+  }
+  
+  reachesBottom() {
+    return this.y > height;
+  }
+}
+</script>
+</body>
+</html>
