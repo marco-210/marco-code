@@ -1,0 +1,240 @@
+[slides]
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宗教在政治上的地位</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* 核心設計與佈局控制 */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: #1a1a1a; display: grid; gap: 40px; grid-template-columns: 1fr; place-items: center; padding: 40px 0; font-family: 'Noto Sans TC', sans-serif; }
+        
+        /* 幻燈片容器：固定比例 1280x720 */
+        .slide-container {
+            width: 1280px; height: 720px;
+            background-color: #0d1117; color: #e6edf3;
+            border-radius: 12px; overflow: hidden;
+            position: relative; display: flex; flex-direction: column;
+            padding: 60px 80px; box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        /* 裝飾性背景元素：流線型動態感 */
+        .slide-container::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 10% 10%, rgba(56, 139, 253, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 90% 90%, rgba(186, 126, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none; z-index: 0;
+        }
+
+        /* 文字階層樣式 */
+        h1, h2, h3 { font-family: 'Noto Serif TC', serif; z-index: 1; }
+        h1 { font-size: 72px; color: #58a6ff; margin-bottom: 20px; text-align: center; }
+        .slide-title { font-size: 48px; color: #58a6ff; margin-bottom: 40px; border-bottom: 2px solid #30363d; padding-bottom: 10px; text-align: left; width: 100%; }
+        .subtitle { font-size: 28px; color: #8b949e; text-align: center; margin-bottom: 40px; }
+        p, li { font-size: 20px; line-height: 1.6; color: #c9d1d9; }
+
+        .content-area { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; z-index: 1; }
+        
+        /* 佈局組件 */
+        .two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; width: 100%; }
+        .tiled-content { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; width: 100%; }
+        .tile { background: #161b22; border: 1px solid #30363d; padding: 30px; border-radius: 16px; text-align: left; }
+        .tile .icon { font-size: 40px; color: #79c0ff; margin-bottom: 20px; }
+        .tile h3 { font-size: 24px; margin-bottom: 15px; color: #58a6ff; }
+
+        /* 圖片處理 */
+        .image-wrapper { width: 100%; height: 400px; border-radius: 12px; overflow: hidden; border: 1px solid #30363d; }
+        .image-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+        .image-right-layout .image-wrapper img { object-fit: contain; background: #000; }
+
+        /* 特殊佈局：全屏背景與出血圖 */
+        .section-title-layout { text-align: center; justify-content: center; }
+        .section-title-layout h2 { font-size: 64px; color: #d2a8ff; }
+        .section-title-layout hr { width: 150px; height: 4px; background: #d2a8ff; border: none; margin: 30px auto; }
+
+        .bullet-list { list-style: none; }
+        .bullet-list li { position: relative; padding-left: 35px; margin-bottom: 20px; }
+        .bullet-list li::before { content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; left: 0; color: #3fb950; }
+
+        .highlight-number { font-size: 100px; font-weight: bold; color: #f2cc60; line-height: 1; }
+
+        /* Bleed Image Layout 修正 */
+        .bleed-image-layout { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; padding: 0 !important; align-items: start !important; }
+        .bleed-image-layout .content-container { padding: 60px 80px; display: flex; flex-direction: column; justify-content: center; height: 100%; }
+        .bleed-image-layout .image-container { height: 720px; overflow: hidden; }
+        .bleed-image-layout .image-container img { width: 100%; height: 720px; object-fit: cover; }
+    </style>
+</head>
+<body>
+
+<div class="slide-container" id="slide1">
+    <div class="content-area section-title-layout">
+        <h1>宗教在政治上的地位</h1>
+        <p class="subtitle">統治工具、信仰自由與權力博弈的歷史觀察</p>
+        <p style="text-align: center; color: #8b949e;">匯報人：Gemini 專家團隊</p>
+    </div>
+</div>
+
+<div class="slide-container" id="slide2">
+    <div class="content-area section-title-layout">
+        <hr>
+        <h2>子題目一：從精神鴉片到護國神器</h2>
+        <p>探討政權如何重新定義宗教的政治價值</p>
+    </div>
+</div>
+
+<div class="slide-container" id="slide3">
+    <h2 class="slide-title">蘇聯的啟示：當上帝穿上紅裝</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3>列寧與史達林的「發明」</h3>
+                <p>初期，布爾什維克將宗教視為「精神鴉片」，極力剷除。但在二戰期間，史達林突然「平反」東正教，利用其激發大俄羅斯民族主義。這並非出於信仰，而是為了生存。</p>
+                <p style="margin-top:20px; font-style: italic; color: #8b949e;">這種「工具化」的轉變，為後來的威權國家提供了完美範本：宗教只要聽命於黨，就是優良文化。</p>
+            </div>
+            <div class="image-wrapper">
+                <img src="http://googleusercontent.com/image_collection/image_retrieval/13884313997853010858" alt="Soviet Stalin and Church">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="slide-container image-right-layout" id="slide4">
+    <h2 class="slide-title">現代鏡像：宗教「中國化」的政治邏輯</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <ul class="bullet-list">
+                    <li><strong>重塑神聖：</strong>將教義與特定政治意識形態融合。</li>
+                    <li><strong>行政吸納：</strong>透過官方協會控制神職人員的選拔。</li>
+                    <li><strong>暗諷意涵：</strong>這與蘇聯的 KGB 監控教會如出一轍，本質上是建立一個凌駕於神靈之上的「世俗教廷」。</li>
+                    <li><strong>空間改造：</strong>建築風格的強制轉變，象徵著主權對信仰空間的絕對佔有。</li>
+                </ul>
+            </div>
+            <div class="image-wrapper">
+                <img src="http://googleusercontent.com/image_collection/image_retrieval/1104287561067138854" alt="Sinicized Architecture">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="slide-container" id="slide5">
+    <div class="content-area section-title-layout">
+        <hr>
+        <h2>子題目二：作為社會膠水的穩定機制</h2>
+        <p>不同體制下宗教對社會秩序的「維穩」功能</p>
+    </div>
+</div>
+
+<div class="slide-container" id="slide6">
+    <h2 class="slide-title">沙烏地阿拉伯：以信仰築起的權力基石</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div style="text-align: center;">
+                <div class="highlight-number">100%</div>
+                <p class="subtitle">伊斯蘭教法作為國家憲章</p>
+            </div>
+            <div>
+                <h3>政教合一的穩定契約</h3>
+                <p>沙國王室與瓦哈比派的長期結盟，確立了王室統治的合法性。政府透過宗教警察與教育體系，確保社會價值觀的高度統一，從而極大地降低了政治管理的成本。</p>
+                <p style="margin-top:20px;">這裡，宗教不是威脅，而是政權的「血肉」。</p>
+            </div>
+        </div>
+        <div class="image-wrapper" style="height: 250px; margin-top: 30px;">
+             <img src="http://googleusercontent.com/image_collection/image_retrieval/4445853712496052411" alt="Mecca Grand Mosque">
+        </div>
+    </div>
+</div>
+
+<div class="slide-container" id="slide7">
+    <h2 class="slide-title">泰國：佛教、王權與民族認同</h2>
+    <div class="content-area">
+        <div class="two-column" style="align-items: center;">
+            <div class="image-wrapper" style="border-radius: 50%; width: 450px; height: 450px; margin: 0 auto;">
+                <img src="http://googleusercontent.com/image_collection/image_retrieval/241960936505941130" alt="Thai King and Monks">
+            </div>
+            <div>
+                <h3>三角共生關係</h3>
+                <p>在泰國，僧伽委員會受到法律保護，並賦予君主神聖的「護法者」地位。這種關係將佛教轉化為民族主義的核心，使反對王權在某種程度上等同於挑戰宗教傳統，有效地穩固了社會結構。</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="slide-container" id="slide8">
+    <div class="content-area section-title-layout">
+        <hr>
+        <h2>子題目三：凱撒與上帝的任命權之爭</h2>
+        <p>權力的核心在於：誰有權定義誰具備神性？</p>
+    </div>
+</div>
+
+<div class="slide-container" id="slide9">
+    <h2 class="slide-title">任命權背後的真相：靈魂的「國有化」</h2>
+    <div class="content-area">
+        <div class="tiled-content">
+            <div class="tile">
+                <div class="icon"><i class="fa-solid fa-crown"></i></div>
+                <h3>活佛轉世審批</h3>
+                <p>當世俗行政命令可以決定神靈的去處，這本質上是在人間建立了一套審核靈魂的官僚體系。</p>
+            </div>
+            <div class="tile">
+                <div class="icon"><i class="fa-solid fa-church"></i></div>
+                <h3>主教任命權</h3>
+                <p>梵蒂岡與北京之間的博弈，核心不在於神學，而在於信徒最終效忠對象的排他性。</p>
+            </div>
+            <div class="tile">
+                <div class="icon"><i class="fa-solid fa-user-shield"></i></div>
+                <h3>去政治化生存</h3>
+                <p>政權容許私人信仰，但嚴禁具有「組織性」的信仰活動，以此防止宗教轉化為公民社會的動員力量。</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="slide-container" id="slide10">
+    <div class="content-area section-title-layout">
+        <hr>
+        <h2>子題目四：被壓迫者的生存辯證</h2>
+        <p>分析極權體制下宗教信仰的真實境遇</p>
+    </div>
+</div>
+
+<div class="slide-container" id="slide11">
+    <h2 class="slide-title">他們是否被壓迫？結構性壓迫的剖析</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <p style="margin-bottom: 20px;">壓迫不一定表現為肉體消滅，現代壓迫更多是「結構性」的：</p>
+                <ul class="bullet-list">
+                    <li><strong>社會邊緣化：</strong>信徒在入黨、提拔或公職錄用上面臨隱形天花板。</li>
+                    <li><strong>生存權博弈：</strong>非官方認可的「家庭教會」或「地下教會」被貼上「反社會」標籤。</li>
+                    <li><strong>技術威權主義：</strong>利用大數據與生物識別監控宗教活動場所，將祈禱置於全天候審視下。</li>
+                </ul>
+            </div>
+            <div class="tile" style="background: #1c2128; border-color: #f85149;">
+                <h3 style="color: #f85149;">壓迫的核心論點</h3>
+                <p>壓迫並非源於宗教本身的錯誤，而是源於極權體制對「靈魂自治」的絕對恐懼。當一個人心中有比政權更高的權威時，他就不再是完美的奴隸。</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="slide-container" id="slide12">
+    <div class="content-area section-title-layout">
+        <h2 style="font-size: 80px;">結論與交流</h2>
+        <p class="subtitle">感謝您的聆聽，歡迎提問</p>
+        <div style="margin-top: 50px; color: #8b949e;">
+            <p>凱撒的歸凱撒，上帝的歸上帝。</p>
+            <p>但在權力的棋盤上，邊界從未如此清晰。</p>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
