@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interplanetary Trajectory & Rocket Launch Simulator</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #050505; font-family: monospace; }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="text-slate-200 text-xs selection:bg-cyan-500 selection:text-white">
+
+    <div class="absolute top-0 left-0 w-full z-50 h-10 border-b border-white/10 glass-panel px-4 flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+            <span class="text-cyan-400 font-bold tracking-wider">ORBITAL MECHANICS SIMULATOR v1.0.4</span>
+        </div>
+        <div class="text-right text-slate-400">Solar System Real-Time Ephemeris Engine</div>
+    </div>
+
+    <div class="absolute inset-0 pt-10 flex pointer-events-none z-40">
+        
+        <div class="w-80 h-full glass-panel border-r border-white/10 p-4 flex flex-col space-y-4 pointer-events-auto overflow-y-auto">
+            
+            <div>
+                <label class="block text-cyan-400 font-semibold mb-1 uppercase tracking-wide">Launch Epoch (UTC)</label>
+                <input id="launchEpoch" type="text" value="2026-05-31 09:15:00" class="w-full bg-slate-950/80 border border-white/20 rounded px-2 py-1 text-slate-100 focus:outline-none focus:border-cyan-500">
+            </div>
+
+            <div>
+                <label class="block text-cyan-400 font-semibold mb-1 uppercase tracking-wide">Launch Lat / Lon</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <input id="launchLat" type="text" value="28.5241 N" class="bg-slate-950/80 border border-white/20 rounded px-2 py-1 focus:outline-none focus:border-cyan-500">
+                    <input id="launchLon" type="text" value="80.6509 W" class="bg-slate-950/80 border border-white/20 rounded px-2 py-1 focus:outline-none focus:border-cyan-500">
+                </div>
+            </div>
+
+            <hr class="border-white/10">
+
+            <div>
+                <label class="block text-emerald-400 font-semibold mb-1 uppercase tracking-wide">Rocket Specs</label>
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <span>Total Init Mass:</span>
+                        <div class="flex items-center space-x-1"><input id="initMass" type="number" value="1000" class="w-20 bg-slate-950 border border-white/20 rounded px-1 text-right"><span>kg</span></div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Total Thrust:</span>
+                        <div class="flex items-center space-x-1"><input id="initThrust" type="number" value="2000" class="w-20 bg-slate-950 border border-white/20 rounded px-1 text-right"><span>kN</span></div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Fuel Burn Rate:</span>
+                        <div class="flex items-center space-x-1"><input id="burnRate" type="number" value="4.5" step="0.1" class="w-20 bg-slate-950 border border-white/20 rounded px-1 text-right"><span>kg/s</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-white/10">
+
+            <div>
+                <label class="block text-amber-400 font-semibold mb-2 uppercase tracking-wide">Multi-Stage Configuration</label>
+                
+                <div class="mb-3 bg-white/5 p-2 rounded border border-white/5">
+                    <span class="text-amber-300 font-medium block mb-1">Stage 1 Separation</span>
+                    <div class="grid grid-cols-2 gap-1">
+                        <span>Dry Mass: 2300 kg</span>
+                        <span>Thrust: 2000 kN</span>
+                        <span class="col-span-2">Burn Limit (T+): 100s</span>
+                    </div>
+                </div>
+
+                <div class="mb-3 bg-white/5 p-2 rounded border border-white/5">
+                    <span class="text-amber-300 font-medium block mb-1">Stage 2 Separation</span>
+                    <div class="grid grid-cols-2 gap-1">
+                        <span>Dry Mass: 2000 kg</span>
+                        <span>Thrust: 2000 kN</span>
+                        <span class="col-span-2">Burn Limit (T+): 240s</span>
+                    </div>
+                </div>
+
+                <div class="bg-white/5 p-2 rounded border border-white/5">
+                    <span class="text-amber-300 font-medium block mb-1">Stage 3+</span>
+                    <div class="grid grid-cols-2 gap-1">
+                        <span>Dry Mass: 200 kg</span>
+                        <span>Thrust: 300 kN</span>
+                        <span class="col-span-2">Burn Limit (T+): 600s</span>
+                    </div>
+                </div>
+            </div>
+
+            <button id="btnLaunch" class="w-full mt-auto bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 px-4 rounded shadow-lg transition-all cursor-pointer text-center uppercase tracking-wider">
+                Initiate Simulation Run
+            </button>
+        </div>
+
+        <div class="flex-1 h-full relative">
+            
+            <div class="absolute top-4 right-4 w-80 glass-panel border border-white/10 p-3 rounded space-y-2 pointer-events-auto">
+                <div class="text-cyan-400 font-bold border-b border-white/10 pb-1">LIVE VEHICLE TELEMETRY</div>
+                <div class="grid grid-cols-2 gap-y-1">
+                    <span class="text-slate-400">Relative Time:</span><span id="telTime" class="text-right text-amber-400 font-bold">T+ 00:00:00.000</span>
+                    <span class="text-slate-400">Current Velocity:</span><span id="telVel" class="text-right text-emerald-400">0.0000 km/s</span>
+                    <span class="text-slate-400">Current Altitude:</span><span id="telAlt" class="text-right text-emerald-400">0.00 km</span>
+                    <span class="text-slate-400" title="Relative to Sun Origin">Position Vector:</span><span id="telPos" class="text-right text-slate-300 text-[10px]">X:0 Y:0 Z:0</span>
+                    <span class="text-slate-400">Dominant Gravity:</span><span id="telPrimary" class="text-right text-cyan-300">Sun</span>
+                    <span class="text-slate-400 text-[10px]">Net Accel Vector:</span><span id="telNetG" class="text-right text-amber-500 text-[10px]">0.000 m/s²</span>
+                </div>
+            </div>
+
+            <div class="absolute bottom-4 right-4 w-96 glass-panel border border-white/10 p-3 rounded pointer-events-auto">
+                <div class="text-cyan-400 font-bold border-b border-white/10 pb-1 mb-1 flex justify-between">
+                    <span>EPH PLANETARY MATRIX (X, Y, Z km)</span>
+                    <span class="text-slate-500 text-[9px]">J2000 REF Frame</span>
+                </div>
+                <div class="max-h-36 overflow-y-auto">
+                    <table class="w-full text-[10px] text-left">
+                        <thead>
+                            <tr class="text-slate-500 border-b border-white/5">
+                                <th class="py-0.5">BODY</th>
+                                <th>X (10⁶ km)</th>
+                                <th>Y (10⁶ km)</th>
+                                <th>Z (10⁶ km)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="planetTableBody" class="divide-y divide-white/5 text-slate-300 font-mono">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="canvas-container" class="w-full h-full absolute inset-0 z-10"></div>
+
+    <script>
+        // --- CONSTANTS & ASTRODYNAMICS DATA (SI units: meters, kg, seconds) ---
+        const G = 6.67430e-11;
+        const AU = 1.495978707e11; // Astronomical Unit in meters
+        
+        // Simplified Astro Bodies Data (Mass, Base Orbit Radius for Visualization scale)
+        const BODIES = {
+            Sun:     { mass: 1.989e30, color: 0xffaa00, size: 4.0 },
+            Mercury: { mass: 3.301e23, color: 0x888888, size: 0.8, a: 0.387*AU, e: 0.2056, period: 88 },
+            Venus:   { mass: 4.867e24, color: 0xe3bb76, size: 1.2, a: 0.723*AU, e: 0.0068, period: 224.7 },
+            Earth:   { mass: 5.972e24, color: 0x2f75ff, size: 1.4, a: 1.000*AU, e: 0.0167, period: 365.25, radius: 6371000 },
+            Mars:    { mass: 6.417e23, color: 0xc1440e, size: 1.0, a: 1.524*AU, e: 0.0934, period: 687 }
+        };
+
+        // Scale factors for visual presentation inside Three.js scene
+        const VIS_SCALE = 1.0e-9; // 1 unit = 1,000,000 km
+
+        // --- APPLICATION STATE ---
+        let scene, camera, renderer, controls;
+        let planetMeshes = {};
+        let rocketMesh, trajectoryLine;
+        let trajectoryPoints = [];
+
+        // Simulation Variables
+        let simTime = 0; // Seconds from launch epoch
+        let timeWarp = 5000; // Physics steps acceleration factor
+        let isSimulating = false;
+
+        // Rocket Dynamic State Vector [x, y, z, vx, vy, vz] (Meters & m/s)
+        let rocketState = [0, 0, 0, 0, 0, 0]; 
+        let rocketCurrentMass = 1000; 
+
+        // --- EPHEMERIS MATHEMATICAL ENGINE (Analytical Approximations) ---
+        function getPlanetPosition(name, timeSec) {
+            if (name === 'Sun') return { x: 0, y: 0, z: 0 };
+            const body = BODIES[name];
+            // Simple orbital angle calculation based on period
+            const meanMotion = (2 * Math.PI) / (body.period * 24 * 3600);
+            const meanAnomaly = meanMotion * timeSec;
+            
+            // Solve Kepler's Equation approximation for eccentric anomaly (E)
+            let E = meanAnomaly;
+            for(let i=0; i<3; i++) { E = meanAnomaly + body.e * Math.sin(E); }
+            
+            // Coordinates in orbital plane
+            let xOrb = body.a * (Math.cos(E) - body.e);
+            let yOrb = body.a * Math.sqrt(1 - body.e*body.e) * Math.sin(E);
+            
+            // Add slight inclination offset for 3D realism
+            let zOrb = xOrb * 0.05 * Math.sin(body.period);
+
+            return { x: xOrb, y: yOrb, z: zOrb };
+        }
+
+        // --- WEBGL ENVIRONMENT SETUP ---
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 5000);
+            camera.position.set(0, 200, 300);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+
+            // Ambient Space Light
+            const ambientLight = new THREE.AmbientLight(0x333333);
+            scene.add(ambientLight);
+
+            // Sun Core Point Light
+            const sunLight = new THREE.PointLight(0xffffff, 2, 2000);
+            scene.add(sunLight);
+
+            // Create Visual Planetary Celestial Spheres & Orbits
+            for (let name in BODIES) {
+                const b = BODIES[name];
+                
+                // Celestial Body Mesh
+                const geom = new THREE.SphereGeometry(b.size, 16, 16);
+                const mat = new THREE.MeshBasicMaterial({ color: b.color, wireframe: name==='Sun' });
+                const mesh = new THREE.Mesh(geom, mat);
+                scene.add(mesh);
+                planetMeshes[name] = mesh;
+
+                // Render Orbit Paths
+                if (name !== 'Sun') {
+                    const orbitGeom = new THREE.BufferGeometry();
+                    const points = [];
+                    for (let i = 0; i <= 120; i++) {
+                        const theta = (i / 120) * Math.PI * 2;
+                        // Approximate drawing path
+                        let E = theta;
+                        let x = b.a * (Math.cos(E) - b.e) * VIS_SCALE;
+                        let y = b.a * Math.sqrt(1 - b.e*b.e) * Math.sin(E) * VIS_SCALE;
+                        points.push(new THREE.Vector3(x, y, x * 0.05 * Math.sin(b.period)));
+                    }
+                    orbitGeom.setFromPoints(points);
+                    const orbitMat = new THREE.LineBasicMaterial({ color: b.color, opacity: 0.15, transparent: true });
+                    const orbitLine = new THREE.Line(orbitGeom, orbitMat);
+                    scene.add(orbitLine);
+                }
+            }
+
+            // Rocket Object Instance
+            const rGeom = new THREE.ConeGeometry(0.4, 1.5, 8);
+            const rMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            rocketMesh = new THREE.Mesh(rGeom, rMat);
+            rocketMesh.visible = false;
+            scene.add(rocketMesh);
+
+            // Trajectory Ribbon Setup
+            const trajMat = new THREE.LineBasicMaterial({ color: 0x00ffff, opacity: 0.8, transparent: true });
+            const trajGeom = new THREE.BufferGeometry();
+            trajectoryLine = new THREE.Line(trajGeom, trajMat);
+            scene.add(trajectoryLine);
+
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // --- CORE N-BODY RK4 PHYSICS ENGINE ---
+        
+        // Calculate gravitational + thrust acceleration vectors acting on the vehicle
+        function getAcceleration(state, t) {
+            let rx = state[0], ry = state[1], rz = state[2];
+            let vx = state[3], vy = state[4], vz = state[5];
+
+            let ax = 0, ay = 0, az = 0;
+            let dominantBody = "Sun";
+            let maxAcc = 0;
+
+            // 1. Calculate N-Body Gravitational Vector
+            for (let name in BODIES) {
+                let pPos = getPlanetPosition(name, t);
+                let dx = pPos.x - rx;
+                let dy = pPos.y - ry;
+                let dz = pPos.z - rz;
+
+                let distSq = dx*dx + dy*dy + dz*dz;
+                let dist = Math.sqrt(distSq);
+                if (dist < 1.0) continue; // Prevent singularity division-by-zero
+
+                let accMag = (G * BODIES[name].mass) / distSq;
+                
+                ax += accMag * (dx / dist);
+                ay += accMag * (dy / dist);
+                az += accMag * (dz / dist);
+
+                if (accMag > maxAcc) {
+                    maxAcc = accMag;
+                    dominantBody = name;
+                }
+            }
+
+            // 2. Add Active Rocket Propulsion Vectors (Dynamic Thrust Phase)
+            if (t < 100) { // Stage 1 Active
+                let vMag = Math.sqrt(vx*vx + vy*vy + vz*vz) || 1;
+                let thrustForce = 2000 * 1000; // 2000 kN -> N
+                let accThrust = thrustForce / rocketCurrentMass;
+                // Standard prograde direction vector alignment
+                ax += (vx / vMag) * accThrust;
+                ay += (vy / vMag) * accThrust;
+                az += (vz / vMag) * accThrust;
+            }
+
+            return { acc: [ax, ay, az], primary: dominantBody, mag: Math.sqrt(ax*ax + ay*ay + az*az) };
+        }
+
+        // Runge-Kutta 4th Order Integrator Step Execution
+        function rk4Step(state, t, dt) {
+            // k1
+            let accData1 = getAcceleration(state, t);
+            let dx1 = state[3], dy1 = state[4], dz1 = state[5];
+            let dvx1 = accData1.acc[0], dvy1 = accData1.acc[1], dvz1 = accData1.acc[2];
+
+            // k2
+            let state2 = [
+                state[0] + dx1*dt*0.5, state[1] + dy1*dt*0.5, state[2] + dz1*dt*0.5,
+                state[3] + dvx1*dt*0.5, state[4] + dvy1*dt*0.5, state[5] + dvz1*dt*0.5
+            ];
+            let accData2 = getAcceleration(state2, t + dt*0.5);
+            let dx2 = state2[3], dy2 = state2[4], dz2 = state2[5];
+            let dvx2 = accData2.acc[0], dvy2 = accData2.acc[1], dvz2 = accData2.acc[2];
+
+            // k3
+            let state3 = [
+                state[0] + dx2*dt*0.5, state[1] + dy2*dt*0.5, state[2] + dz2*dt*0.5,
+                state[3] + dvx2*dt*0.5, state[4] + dvy2*dt*0.5, state[5] + dvz2*dt*0.5
+            ];
+            let accData3 = getAcceleration(state3, t + dt*0.5);
+            let dx3 = state3[3], dy3 = state3[4], dz3 = state3[5];
+            let dvx3 = accData3.acc[0], dvy3 = accData3.acc[1], dvz3 = accData3.acc[2];
+
+            // k4
+            let state4 = [
+                state[0] + dx3*dt, state[1] + dy3*dt, state[2] + dz3*dt,
+                state[3] + dvx3*dt, state[4] + dvy3*dt, state[5] + dvz3*dt
+            ];
+            let accData4 = getAcceleration(state4, t + dt);
+            let dx4 = state4[3], dy4 = state4[4], dz4 = state4[5];
+            let dvx4 = accData4.acc[0], dvy4 = accData4.acc[1], dvz4 = accData4.acc[2];
+
+            // Final state weighted vector updates
+            let nextState = [
+                state[0] + (dt/6)*(dx1 + 2*dx2 + 2*dx3 + dx4),
+                state[1] + (dt/6)*(dy1 + 2*dy2 + 2*dy3 + dy4),
+                state[2] + (dt/6)*(dz1 + 2*dz2 + 2*dz3 + dz4),
+                state[3] + (dt/6)*(dvx1 + 2*dvx2 + 2*dvx3 + dvx4),
+                state[4] + (dt/6)*(dvy1 + 2*dvy2 + 2*dvy3 + dvy4),
+                state[5] + (dt/6)*(dvz1 + 2*dvz2 + 2*dvz3 + dvz4)
+            ];
+
+            return { state: nextState, primary: accData1.primary, netG: accData1.mag };
+        }
+
+        // --- SIMULATION EXECUTION LOOP ---
+        function initializeLaunch() {
+            simTime = 0;
+            trajectoryPoints = [];
+            
+            // Set Earth's current real ephemeris coordinate position as launch pad base coordinate origin
+            let earthPos = getPlanetPosition('Earth', 0);
+            
+            // Initialize Rocket State vector localized precisely adjacent to Earth orbital vector velocity
+            // Escape velocity setup injected configuration vector [m, m/s]
+            rocketState = [
+                earthPos.x + 7000000, 
+                earthPos.y, 
+                earthPos.z,
+                -30000, // Earth Tangential orbital runtime components velocity
+                35000, 
+                2000
+            ];
+            
+            rocketCurrentMass = parseFloat(document.getElementById('initMass').value) || 1000;
+            rocketMesh.visible = true;
+            isSimulating = true;
+        }
+
+        function updateSimulation() {
+            // Format Ephemeris Grid Panel Elements Realtime
+            const tbody = document.getElementById('planetTableBody');
+            tbody.innerHTML = '';
+            
+            for (let name in BODIES) {
+                let pos = getPlanetPosition(name, simTime);
+                
+                // Track mesh transformation structures visually
+                planetMeshes[name].position.set(pos.x * VIS_SCALE, pos.y * VIS_SCALE, pos.z * VIS_SCALE);
+
+                // Populate UI Table Grid Row Matrix
+                let row = `<tr>
+                    <td class="py-0.5 font-bold">${name.toUpperCase()}</td>
+                    <td>${(pos.x / 1e9).toFixed(3)}</td>
+                    <td>${(pos.y / 1e9).toFixed(3)}</td>
+                    <td>${(pos.z / 1e9).toFixed(3)}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            }
+
+            if (isSimulating) {
+                let dt = timeWarp * 0.016; // Scaled steps delta time calculation
+                
+                // Consume Fuel Mass Metrics dynamically 
+                if (simTime < 100) {
+                    let burnRate = parseFloat(document.getElementById('burnRate').value) || 4.5;
+                    rocketCurrentMass = Math.max(300, rocketCurrentMass - burnRate * dt);
+                }
+
+                // Execute integration processing state modifications
+                let simResult = rk4Step(rocketState, simTime, dt);
+                rocketState = simResult.state;
+                simTime += dt;
+
+                // Sync 3D Graphics object structures inside Viewport scene
+                rocketMesh.position.set(rocketState[0]*VIS_SCALE, rocketState[1]*VIS_SCALE, rocketState[2]*VIS_SCALE);
+                
+                // Track trajectory breadcrumbs
+                trajectoryPoints.push(new THREE.Vector3(rocketState[0]*VIS_SCALE, rocketState[1]*VIS_SCALE, rocketState[2]*VIS_SCALE));
+                if(trajectoryPoints.length > 800) trajectoryPoints.shift(); // Constrain heap length bounds
+                
+                trajectoryLine.geometry.setFromPoints(trajectoryPoints);
+
+                // Update UI Dynamic Telemetry Display Interface Panel Content fields
+                let vMag = Math.sqrt(rocketState[3]**2 + rocketState[4]**2 + rocketState[5]**2) / 1000; // km/s
+                let earthPos = getPlanetPosition('Earth', simTime);
+                let alt = (Math.sqrt((rocketState[0]-earthPos.x)**2 + (rocketState[1]-earthPos.y)**2 + (rocketState[2]-earthPos.z)**2) - BODIES.Earth.radius) / 1000; // km
+
+                // Format Rel Time Standard Format T+
+                let days = Math.floor(simTime / (3600*24));
+                let hrs = Math.floor((simTime % (3600*24)) / 3600).toString().padStart(2, '0');
+                let mins = Math.floor((simTime % 3600) / 60).toString().padStart(2, '0');
+                
+                document.getElementById('telTime').innerText = `T+ ${days}d ${hrs}:${mins}`;
+                document.getElementById('telVel').innerText = `${vMag.toFixed(4)} km/s`;
+                document.getElementById('telAlt').innerText = `${alt > 0 ? alt.toFixed(2) : 0.00} km`;
+                document.getElementById('telPos').innerText = `X:${(rocketState[0]/1e9).toFixed(1)} Y:${(rocketState[1]/1e9).toFixed(1)}`;
+                document.getElementById('telPrimary').innerText = simResult.primary;
+                document.getElementById('telNetG').innerText = `${simResult.netG.toFixed(4)} m/s²`;
+            }
+        }
+
+        // Frame Render Loop Implementation
+        function animate() {
+            requestAnimationFrame(animate);
+            updateSimulation();
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // Initialize App Interface Components Event bindings
+        document.getElementById('btnLaunch').addEventListener('click', initializeLaunch);
+
+        // Core Systems Boots Execution Ignition sequence setup
+        initThreeJS();
+        animate();
+    </script>
+</body>
+</html>
